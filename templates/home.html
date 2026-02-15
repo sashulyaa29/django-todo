@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СПИСОК ДЕЛ</title>
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="{% static 'css/libs/bootstrap-5.3.8-dist/bootstrap.min.css' %}">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="{% static 'css/libs/font-awesome-4.7.0/css/font-awesome.min.css' %}">
+    <!-- main.css -->
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+
+    <h3 class="text-center mb-4">Django ToDo Приложение</h3>
+
+    <!-- Заголовок -->
+    <div class="mb-3">
+        <h4>Мой день</h4>
+        <p class="text-muted mb-0">{% now "j F Y" %}</p>
+    </div>
+
+    <!-- Контент -->
+    <div class="row g-3">
+        <!-- Активные задачи -->
+        <div class="col-12 col-lg-7">
+            <div class="card h-100">
+                <div class="card-header fw-bold">
+                    Активные задачи
+                </div>
+                <div class="card-body overflow-auto" style="max-height: 60vh;">
+                    {% for task in tasks %}
+                        <div class="card mb-2">
+                            <div class="card-body d-flex flex-column flex-sm-row justify-content-between gap-2">
+                                <div>{{ task.task }}</div>
+
+                                <div class="btn-group">
+                                    <a href="{% url 'mark_as_done' task.pk %}" class="btn btn-success btn-sm">
+                                        <i class="fa fa-check"></i>
+                                    </a>
+                                    <a href="{% url 'edit_task' task.id %}" class="btn btn-primary btn-sm">
+                                        <i class="fa fa-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'delete_task' task.id %}" class="btn btn-danger btn-sm">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted text-center">Задач пока нет</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Выполненные -->
+        <div class="col-12 col-lg-5">
+            <div class="card h-100">
+                <div class="card-header fw-bold">
+                    Выполненные задачи
+                </div>
+                <div class="card-body overflow-auto" style="max-height: 60vh;">
+                    {% for task in completed_tasks %}
+                        <div class="card mb-2">
+                            <div class="card-body d-flex justify-content-between align-items-center">
+                                {{ task.task }}
+                                <a href="{% url 'mark_as_undone' task.pk %}" class="btn btn-warning btn-sm">
+                                    <i class="fa fa-times"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted text-center">Нет выполненных задач</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Форма добавления -->
+    <div class="card mt-4">
+        <div class="card-body">
+            <form action="{% url 'addTask' %}" method="POST">
+                {% csrf_token %}
+                <div class="row g-2">
+                    <div class="col-12 col-md-9">
+                        <input type="text" name="task" class="form-control form-control-lg"
+                               placeholder="Добавить задачу" required>
+                    </div>
+                    <div class="col-12 col-md-3 d-grid">
+                        <button class="btn btn-primary btn-lg">
+                            <i class="fa fa-plus"></i> Добавить
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
